@@ -192,6 +192,30 @@ namespace Gst {
 		public void Unlock(Gst.LockFlags flags) {
 			gst_mini_object_unlock(Handle, (int) flags);
 		}
+		
+		[DllImport("gstreamer-1.0-0.dll", CallingConvention = CallingConvention.Cdecl)]
+        static extern IntPtr gst_mini_object_ref(IntPtr raw);
+
+        protected override void Ref(IntPtr raw)
+        {
+            if (!Owned)
+            {
+                gst_mini_object_ref(raw);
+                Owned = true;
+            }
+        }
+
+        [DllImport("gstreamer-1.0-0.dll", CallingConvention = CallingConvention.Cdecl)]
+        static extern void gst_mini_object_unref(IntPtr raw);
+
+        protected override void Unref(IntPtr raw)
+        {
+            if (Owned)
+            {
+                gst_mini_object_unref(raw);
+                Owned = false;
+            }
+        }
 
 		public MiniObject(IntPtr raw) : base(raw) {}
 
